@@ -1,0 +1,25 @@
+# Visual Studio
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.user
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+*.ipch
+*.obj
+*.pdb
+*.ilk
+*.log
+*.tlog
+
+# rezultati testova
+*.csv
+umdh_*.txt
+
+# lokalna podešavanja alata
+CLAUDE.md
+.claude/
