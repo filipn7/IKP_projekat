@@ -64,7 +64,14 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="placeholder.cpp" />
+    <ClCompile Include="circular_buffer.cpp" />
+    <ClCompile Include="linked_list.cpp" />
+    <ClCompile Include="socket_utils.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="circular_buffer.h" />
+    <ClInclude Include="linked_list.h" />
+    <ClInclude Include="socket_utils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
