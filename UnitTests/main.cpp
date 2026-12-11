@@ -1,13 +1,18 @@
-// UnitTests: testovi struktura podataka i AHM-a.
-// Testove struktura iz biblioteke Common dodaje drugi član tima (svoj test_*.cpp
-// i poziv u main ispod).
+// UnitTests: testovi struktura podataka (Common, red konekcija), AHM-a
+// i pomoćnih delova TestApp-a i TestClient-a.
 
 #include "test_framework.h"
 #include "test_ahm.h"
 #include "test_testapp_util.h"
+#include "test_common.h"
 
 int main()
 {
+    RunCircularBufferTests();
+    RunLinkedListTests();
+    RunSocketUtilsTests();
+    RunConnectionQueueTests();
+    RunLatencyStatsTests();
     RunAhmTests();
     RunTestAppUtilTests();
     return Test_Summary();

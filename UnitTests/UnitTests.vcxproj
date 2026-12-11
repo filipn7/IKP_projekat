@@ -49,11 +49,12 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(SolutionDir)Common;$(SolutionDir)AHM;$(SolutionDir)TestApp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Common;$(SolutionDir)AHM;$(SolutionDir)TestApp;$(SolutionDir)TestServer;$(SolutionDir)TestClient;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -66,13 +67,14 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <AdditionalIncludeDirectories>$(SolutionDir)Common;$(SolutionDir)AHM;$(SolutionDir)TestApp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Common;$(SolutionDir)AHM;$(SolutionDir)TestApp;$(SolutionDir)TestServer;$(SolutionDir)TestClient;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -83,11 +85,19 @@
     <ClCompile Include="..\TestApp\median.cpp" />
     <ClCompile Include="..\TestApp\random.cpp" />
     <ClCompile Include="..\TestApp\timer.cpp" />
+    <ClCompile Include="test_circular_buffer.cpp" />
+    <ClCompile Include="test_linked_list.cpp" />
+    <ClCompile Include="test_socket_utils.cpp" />
+    <ClCompile Include="test_connection_queue.cpp" />
+    <ClCompile Include="test_latency_stats.cpp" />
+    <ClCompile Include="..\TestServer\connection_queue.cpp" />
+    <ClCompile Include="..\TestClient\latency_stats.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="test_framework.h" />
     <ClInclude Include="test_ahm.h" />
     <ClInclude Include="test_testapp_util.h" />
+    <ClInclude Include="test_common.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.vcxproj">
