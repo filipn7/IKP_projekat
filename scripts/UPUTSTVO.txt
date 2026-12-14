@@ -1,0 +1,84 @@
+IKP projekat 33 – uputstvo za pokretanje testova
+=================================================
+
+Sve skripte se pokreću iz bilo kog foldera (same nalaze x64\Release).
+Pre toga: Build rešenja u konfiguraciji Release, x64.
+Rezultati idu u folder rezultati\ (ne ide u git).
+
+
+1. Jedinični testovi
+--------------------
+    scripts\unit_testovi.bat
+
+Na kraju mora pisati "palo testova: 0".
+
+
+2. Stress test 1: TestApp (4 GiB iz 1, 2, 5, 10, 50 niti)
+---------------------------------------------------------
+    scripts\testapp.bat
+
+Pokreće CRT, AHM rr i try sa N = broj jezgara i AHM rr sa N = 1,
+5 prolaza po kombinaciji, prvi se odbacuje. Rezultat: rezultati\testapp.csv
+(redovi "medijana" su ono što se prijavljuje). Traje nekoliko minuta.
+
+Pojedinačno, npr.:
+    x64\Release\TestApp.exe -a crt
+    x64\Release\TestApp.exe -n 1 -m rr
+    x64\Release\TestApp.exe -h          (sve opcije)
+
+
+3. Stress test 2: TestServer + TestClient
+-----------------------------------------
+    scripts\server_klijent.bat ahm
+    (u prozoru servera pritisni q)
+    scripts\server_klijent.bat crt
+    (u prozoru servera pritisni q)
+
+Mali test 2 x 50, veliki 10 x 1000 = 10.000 zahteva.
+Rezultat: rezultati\testclient.csv (avg, min, max, p95 po alokatoru).
+
+
+4. Praćenje CPU, memorije, niti, handle-ova, context switch-eva i mreže
+-----------------------------------------------------------------------
+U drugom prozoru, dok test radi:
+    scripts\perf_monitor.bat TestServer 60
+    scripts\perf_monitor.bat TestApp 300
+
+Rezultat: rezultati\perf_<proces>.csv (može se otvoriti u Excel-u ili
+učitati u Performance Monitor). Broj niti i handle-ova mora ostati stabilan.
+
+
+5. UMDH provera curenja memorije
+--------------------------------
+Potrebno: "Debugging Tools for Windows" (Windows SDK installer).
+Ako nisu u podrazumevanom folderu, postaviti promenljivu DBG_DIR.
+
+Napomena za Windows 10: UMDH iz SDK za Windows 11 (10.0.26100) na Windows 10
+ne prikuplja stack trace-ove (javlja "Stack Trace Database is full", a sve
+stavke su BackTrace0). Tada koristiti UMDH iz Windows 10 SDK (10.0.19041):
+    set DBG_DIR=<folder sa umdh.exe iz SDK 10.0.19041>\Debuggers\x64
+
+Jednom, kao Administrator:
+    scripts\umdh_gflags.bat TestServer.exe ukljuci
+    scripts\umdh_gflags.bat TestApp.exe ukljuci
+
+TestServer:
+    1. pokreni server:            x64\Release\TestServer.exe -a ahm
+    2. snimak pre testa:          scripts\umdh_snimak.bat TestServer.exe pre
+    3. pokreni klijente:          x64\Release\TestClient.exe -t veliki
+    4. snimak posle testa:        scripts\umdh_snimak.bat TestServer.exe posle
+    5. razlika:                   scripts\umdh_razlika.bat
+    6. u prozoru servera pritisni q
+
+TestApp:
+    1. x64\Release\TestApp.exe -a crt -t 10 -pauza
+    2. kad TestApp stane prvi put:   scripts\umdh_snimak.bat TestApp.exe pre   pa Enter
+    3. kad TestApp stane drugi put:  scripts\umdh_snimak.bat TestApp.exe posle pa Enter
+    4. scripts\umdh_razlika.bat
+
+Izveštaj rezultati\umdh_razlika.txt ne sme da sadrži alokacije iz naših
+modula (TestServer, TestApp, AHM) koje su ostale neoslobođene.
+
+Na kraju, kao Administrator:
+    scripts\umdh_gflags.bat TestServer.exe iskljuci
+    scripts\umdh_gflags.bat TestApp.exe iskljuci

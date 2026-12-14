@@ -17,5 +17,6 @@ x86/
 *.tlog
 
 # rezultati testova
+rezultati/
 *.csv
 umdh_*.txt

@@ -11,6 +11,7 @@
 //   -p  broj prolaza po kombinaciji (podrazumevano 5, najmanje 2; prvi se odbacuje)
 //   -t  samo jedan broj niti umesto 1, 2, 5, 10, 50
 //   -o  izlazni CSV fajl (podrazumevano testapp_rezultati.csv; dopisuje se)
+//   -pauza  čeka Enter pre i posle testa (za UMDH snimke pre i posle)
 
 #include "benchmark.h"
 #include "csv_writer.h"
@@ -44,8 +45,20 @@ static void PrintUsage(void)
            "  -m  rezim: rr ili try (podrazumevano rr)\n"
            "  -p  broj prolaza, najmanje 2, prvi se odbacuje (podrazumevano 5)\n"
            "  -t  samo jedan broj niti (1..%d) umesto 1, 2, 5, 10, 50\n"
-           "  -o  CSV fajl (podrazumevano testapp_rezultati.csv)\n",
+           "  -o  CSV fajl (podrazumevano testapp_rezultati.csv)\n"
+           "  -pauza  ceka Enter pre i posle testa (za UMDH snimke)\n",
            BENCH_MAX_THREADS);
+}
+
+// Ispisuje poruku sa PID-om procesa i čeka da korisnik pritisne Enter.
+//   message - šta korisnik treba da uradi pre nego što pritisne Enter
+static void WaitForEnter(const char* message)
+{
+    printf("\n[PAUZA] PID %lu: %s, pa pritisni Enter...\n", GetCurrentProcessId(), message);
+    fflush(stdout);
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
 }
 
 // Pokreće sve prolaze za jednu konfiguraciju i upisuje ih u CSV.
@@ -148,6 +161,7 @@ int main(int argc, char** argv)
     AhmMode mode = AHM_RR;
     int passes = 5;
     int onlyThreads = 0;
+    int pause = 0;
 
     for (int i = 1; i < argc; i++) {
         const char* a = argv[i];
@@ -156,6 +170,10 @@ int main(int argc, char** argv)
         if (_stricmp(a, "-h") == 0 || _stricmp(a, "--help") == 0 || _stricmp(a, "/?") == 0) {
             PrintUsage();
             return 0;
+        }
+        if (_stricmp(a, "-pauza") == 0) {  // opcija bez vrednosti
+            pause = 1;
+            continue;
         }
         if (v == NULL) {
             fprintf(stderr, "Nedostaje vrednost za %s\n", a);
@@ -226,6 +244,10 @@ int main(int argc, char** argv)
            "pa vremena nisu uporediva. Za merenje koristiti Release.\n");
 #endif
 
+    if (pause) {
+        WaitForEnter("napravi UMDH snimak PRE testa (scripts\\umdh_snimak.bat TestApp.exe pre)");
+    }
+
     CsvWriter csv;
     if (!Csv_Open(&csv, csvPath)) {
         return 1;
@@ -244,5 +266,9 @@ int main(int argc, char** argv)
     Csv_Close(&csv);
     printf("\nRezultati upisani u %s\n", csvPath);
     printf(ok ? "Svi prolazi uspesni.\n" : "Bilo je gresaka (vidi iznad).\n");
+
+    if (pause) {
+        WaitForEnter("napravi UMDH snimak POSLE testa (scripts\\umdh_snimak.bat TestApp.exe posle)");
+    }
     return ok ? 0 : 1;
 }
