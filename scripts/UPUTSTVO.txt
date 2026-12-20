@@ -1,61 +1,193 @@
-IKP projekat 33 – uputstvo za pokretanje testova
-=================================================
+IKP projekat 33 – kako se pokreće
+==================================
 
-Sve skripte se pokreću iz bilo kog foldera (same nalaze x64\Release).
-Pre toga: Build rešenja u konfiguraciji Release, x64.
-Rezultati idu u folder rezultati\ (ide u git, za dokumentaciju).
-
-
-1. Jedinični testovi
---------------------
-    scripts\unit_testovi.bat
-
-Na kraju mora pisati "palo testova: 0".
+Redosled: Build -> jedinični testovi -> TestApp -> TestServer + TestClient.
+Sve se radi iz Visual Studio 2022. Na kraju je i kraći način iz komandne linije.
 
 
-2. Stress test 1: TestApp (4 GiB iz 1, 2, 5, 10, 50 niti)
+KORAK 1 – Otvaranje i Build
+---------------------------
+1. Otvori IKP_projekat.sln (dupli klik) u Visual Studio 2022.
+2. U gornjoj traci, ispod menija, su dva padajuća menija:
+     - u prvom izaberi  Release   (ne Debug)
+     - u drugom izaberi x64
+3. U meniju izaberi Build -> Build Solution (ili Ctrl+Shift+B).
+4. Sačekaj da se završi. Dole u prozoru Output na kraju mora pisati:
+       ========== Build: 6 succeeded, 0 failed ==========
+   (Ako se Output ne vidi: View -> Output.)
+
+
+KAKO SE POKREĆE JEDAN PROJEKAT (važi za sve korake ispod)
 ---------------------------------------------------------
-    scripts\testapp.bat
-
-Pokreće CRT, AHM rr i try sa N = broj jezgara i AHM rr sa N = 1,
-5 prolaza po kombinaciji, prvi se odbacuje. Rezultat: rezultati\testapp.csv
-(redovi "medijana" su ono što se prijavljuje). Traje nekoliko minuta.
-
-Pojedinačno, npr.:
-    x64\Release\TestApp.exe -a crt
-    x64\Release\TestApp.exe -n 1 -m rr
-    x64\Release\TestApp.exe -h          (sve opcije)
-
-
-3. Stress test 2: TestServer + TestClient
------------------------------------------
-    scripts\server_klijent.bat ahm
-    (u prozoru servera pritisni q)
-    scripts\server_klijent.bat crt
-    (u prozoru servera pritisni q)
-
-Mali test 2 x 50, veliki 10 x 1000 = 10.000 zahteva.
-Rezultat: rezultati\testclient.csv (avg, min, max, p95 po alokatoru).
+a) U Solution Explorer-u (desno) desni klik na projekat -> Set as Startup Project.
+   Ime projekta postane podebljano.
+b) Ako programu trebaju argumenti: desni klik na projekat -> Properties.
+     - Gore levo proveri: Configuration = Release, Platform = x64.
+     - Levo izaberi Configuration Properties -> Debugging.
+     - Desno u polje Command Arguments upiši argumente.
+     - Klikni OK.
+c) Pokreni sa Ctrl+F5 (Debug -> Start Without Debugging).
+   Ctrl+F5, a ne F5: prozor ostaje otvoren posle kraja ("Press any key to
+   close this window"), pa može da se pročita rezultat.
 
 
-4. Praćenje CPU, memorije, niti, handle-ova, context switch-eva i mreže
------------------------------------------------------------------------
-U drugom prozoru, dok test radi:
+KORAK 2 – Jedinični testovi (UnitTests)
+---------------------------------------
+1. Desni klik na UnitTests -> Set as Startup Project.
+2. Argumenti nisu potrebni.
+3. Ctrl+F5.
+
+Na kraju mora pisati:
+    ==== 41 testova, 12481 provera; palo testova: 0, provera: 0 ====
+
+Poruke "dvostruko oslobadjanje", "CURENJE" i slične su NAMERNE: testovi
+proveravaju da ih AHM prepoznaje (ispred svake piše "ocekivana poruka").
+
+
+KORAK 3 – Stress test 1 (TestApp)
+---------------------------------
+1. Desni klik na TestApp -> Set as Startup Project.
+2. Desni klik na TestApp -> Properties -> Debugging -> Command Arguments:
+       -a all -t 10 -p 2 -o demo.csv
+   (10 niti, 2 prolaza, sva 4 alokatora; traje oko 30 s)
+3. Ctrl+F5.
+
+Program redom testira:
+    === CRT malloc/free ===
+    === AHM, N = 8 heap-ova, rezim rr ===
+    === AHM, N = 8 heap-ova, rezim try ===
+    === AHM, N = 1 heap-ova, rezim rr ===
+i na kraju piše "Svi prolazi uspesni."
+
+Šta se gleda i objašnjava:
+  - U redovima MEDIJANA: CRT je najbrži, AHM sa N = 1 je najsporiji,
+    a sa N = 8 mnogo brži (više heap-ova = manje čekanja na isti lock).
+  - Kod "rezim rr" svaki heap ima ISTI broj alokacija, npr. alloc=261752:
+    to je 2 prolaza x 1.047.008 alokacija / 8 heap-ova (round-robin deli
+    zahteve potpuno ravnomerno). Kod "try" su brojevi malo različiti, jer se
+    uzima prvi slobodan heap.
+  - Svaki heap ima u_upotrebi=0 B i alloc = free (nema curenja).
+  - Brojevi zavise od računara i od toga šta još radi; sa samo 2 prolaza
+    variraju. Zvanični rezultati (5 prolaza, 1/2/5/10/50 niti) su u
+    rezultati\testapp.csv i u dokumentaciji.
+
+Ceo test (1, 2, 5, 10, 50 niti, 5 prolaza, traje nekoliko minuta):
+Command Arguments:   -a all
+
+
+KORAK 4 – Stress test 2: pokretanje servera (TestServer)
+--------------------------------------------------------
+1. Desni klik na TestServer -> Set as Startup Project.
+2. Desni klik na TestServer -> Properties -> Debugging -> Command Arguments:
+       -a ahm
+   (za poređenje sa CRT malloc/free kasnije:  -a crt)
+3. Ctrl+F5.
+
+Otvori se prozor servera:
+    TestServer (PID ...): port 5033, 16 workera, alokator AHM (N = 8, rezim rr)
+    Pritisni q ili Ctrl+C za gasenje.
+Ako Windows Firewall pita, klikni Allow.
+
+NE ZATVARATI prozor servera dok se ne završe koraci 5 i 6.
+
+
+KORAK 5 – Klijent (TestClient), dok server radi
+-----------------------------------------------
+Mali test:
+1. Desni klik na TestClient -> Set as Startup Project.
+2. Desni klik na TestClient -> Properties -> Debugging -> Command Arguments:
+       -t mali -l ahm
+3. Ctrl+F5. Mora pisati:
+       Uspesnih zahteva: 100 od 100, niti sa greskom: 0
+4. Zatvori prozor KLIJENTA bilo kojim tasterom (ne prozor servera).
+
+Veliki test (10 klijenata x 1000 poruka = 10.000 zahteva):
+1. TestClient -> Properties -> Debugging -> Command Arguments:
+       -t veliki -l ahm
+2. Ctrl+F5. Mora pisati:
+       Uspesnih zahteva: 10000 od 10000, niti sa greskom: 0
+   i vreme odgovora: avg, min, max, p95.
+3. Zatvori prozor klijenta.
+
+
+KORAK 6 – Uredno gašenje servera
+--------------------------------
+1. Klikni na prozor SERVERA da bude aktivan.
+2. Pritisni taster q.
+
+Server mora ispisati:
+    Gasenje...
+    Server: opsluzeno konekcija 12, zahteva 10100, neispravnih zahteva 0, zatvoreno iz reda 0
+    AHM_Shutdown: 8 heap-ova, rezim RR
+      heap  0: alloc=2525 free=2525 u_upotrebi=0 B ...
+      ...   (isto za svih 8 heap-ova)
+    Server ugasen.
+
+Objašnjenje brojeva:
+  - 12 konekcija   = 2 (mali test) + 10 (veliki test)
+  - 10.100 zahteva = 100 + 10.000
+  - 2525 po heap-u = 10.100 zahteva x 2 bafera (zahtev i odgovor) / 8 heap-ova
+  - u_upotrebi=0 B = sva memorija je vraćena, nema curenja
+
+Za poređenje sa CRT-om ponoviti korake 4–6 sa argumentom -a crt za server
+(i -l crt za klijenta). Tada server na kraju ne ispisuje heap-ove.
+
+
+KORAK 7 (ako pitaju) – Gašenje servera dok klijenti rade
+--------------------------------------------------------
+1. TestServer, Command Arguments:   -w 2      (samo 2 workera), Ctrl+F5.
+2. TestClient, Command Arguments:   -c 4 -k 100000   (4 klijenta, dugo rade), Ctrl+F5.
+3. Odmah klikni na prozor servera i pritisni q.
+
+Server se gasi odmah i ispisuje "zatvoreno iz reda 2": 2 konekcije su
+opsluživane, a 2 su čekale u redu jer ima samo 2 workera. Klijenti dobiju
+grešku i završe. Nijedna nit se ne ubija na silu, sve izlaze same.
+
+
+Napomene
+--------
+- Argumenti upisani u Properties čuvaju se samo na tom računaru (u .user
+  fajlovima). Na drugom računaru treba ih ponovo upisati.
+- Sve opcije programa: Command Arguments = -h (ispiše pomoć).
+- demo.csv i testclient_rezultati.csv nastaju u folderu projekta (TestApp,
+  TestClient) i nisu deo zvaničnih rezultata.
+
+
+==============================================================================
+KRAĆI NAČIN: iz komandne linije
+==============================================================================
+Posle Build-a (korak 1): u File Explorer-u otvori folder u kom je
+IKP_projekat.sln, klikni u adresnu traku, upiši cmd i pritisni Enter.
+
+  Šta                    Komanda                                         Traje
+  ---------------------  ----------------------------------------------  ---------
+  Jedinični testovi      scripts\unit_testovi.bat                        ~10 s
+  Stress test 1          x64\Release\TestApp.exe -a all -t 10 -p 2       ~30 s
+  Stress test 1, ceo     scripts\testapp.bat                             par minuta
+  Stress test 2 (AHM)    scripts\server_klijent.bat ahm   (pa q)         ~10 s
+  Stress test 2 (CRT)    scripts\server_klijent.bat crt   (pa q)         ~10 s
+
+server_klijent.bat sam otvori server u novom prozoru i pokrene mali i veliki
+test; posle toga u prozoru servera pritisni q.
+Rezultati skripti se dopisuju u folder rezultati\.
+
+
+==============================================================================
+DODATNO: praćenje resursa i UMDH (za izveštaj, ne mora na odbrani)
+==============================================================================
+
+Performance counter-i (CPU, memorija, niti, handle-ovi, context switch-evi, mreža)
+---------------------------------------------------------------------------------
+U drugom cmd prozoru, dok test radi:
     scripts\perf_monitor.bat TestServer 60
     scripts\perf_monitor.bat TestApp 300
+Rezultat: rezultati\perf_<proces>.csv. Broj niti i handle-ova mora ostati stabilan.
 
-Rezultat: rezultati\perf_<proces>.csv (može se otvoriti u Excel-u ili
-učitati u Performance Monitor). Broj niti i handle-ova mora ostati stabilan.
-
-
-5. UMDH provera curenja memorije
---------------------------------
-Potrebno: "Debugging Tools for Windows" (Windows SDK installer).
-Ako nisu u podrazumevanom folderu, postaviti promenljivu DBG_DIR.
-
-Napomena za Windows 10: UMDH iz SDK za Windows 11 (10.0.26100) na Windows 10
-ne prikuplja stack trace-ove (javlja "Stack Trace Database is full", a sve
-stavke su BackTrace0). Tada koristiti UMDH iz Windows 10 SDK (10.0.19041):
+UMDH provera curenja memorije
+-----------------------------
+Potrebno: "Debugging Tools for Windows" (Windows SDK). Ako nisu u podrazumevanom
+folderu, postaviti promenljivu DBG_DIR. Na Windows 10 koristiti UMDH iz SDK
+10.0.19041 (noviji ne prikuplja stack trace-ove na Windows 10):
     set DBG_DIR=<folder sa umdh.exe iz SDK 10.0.19041>\Debuggers\x64
 
 Jednom, kao Administrator:
@@ -63,21 +195,21 @@ Jednom, kao Administrator:
     scripts\umdh_gflags.bat TestApp.exe ukljuci
 
 TestServer:
-    1. pokreni server:            x64\Release\TestServer.exe -a ahm
-    2. snimak pre testa:          scripts\umdh_snimak.bat TestServer.exe pre
-    3. pokreni klijente:          x64\Release\TestClient.exe -t veliki
-    4. snimak posle testa:        scripts\umdh_snimak.bat TestServer.exe posle
-    5. razlika:                   scripts\umdh_razlika.bat
+    1. x64\Release\TestServer.exe -a ahm
+    2. scripts\umdh_snimak.bat TestServer.exe pre
+    3. x64\Release\TestClient.exe -t veliki
+    4. scripts\umdh_snimak.bat TestServer.exe posle
+    5. scripts\umdh_razlika.bat
     6. u prozoru servera pritisni q
 
 TestApp:
-    1. x64\Release\TestApp.exe -a crt -t 10 -pauza
-    2. kad TestApp stane prvi put:   scripts\umdh_snimak.bat TestApp.exe pre   pa Enter
-    3. kad TestApp stane drugi put:  scripts\umdh_snimak.bat TestApp.exe posle pa Enter
+    1. x64\Release\TestApp.exe -a ahm -t 10 -pauza
+    2. kad stane prvi put:   scripts\umdh_snimak.bat TestApp.exe pre    pa Enter
+    3. kad stane drugi put:  scripts\umdh_snimak.bat TestApp.exe posle  pa Enter
     4. scripts\umdh_razlika.bat
 
-Izveštaj rezultati\umdh_razlika.txt ne sme da sadrži alokacije iz naših
-modula (TestServer, TestApp, AHM) koje su ostale neoslobođene.
+Izveštaj rezultati\umdh_razlika.txt ne sme da sadrži neoslobođene alokacije
+iz naših modula (TestServer, TestApp, AHM).
 
 Na kraju, kao Administrator:
     scripts\umdh_gflags.bat TestServer.exe iskljuci
