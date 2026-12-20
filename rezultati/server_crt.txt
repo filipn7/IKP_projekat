@@ -1,0 +1,5 @@
+TestServer (PID 22388): port 5033, 16 workera, alokator CRT malloc/free
+Pritisni q ili Ctrl+C za gasenje.
+Gasenje...
+Server: opsluzeno konekcija 12, zahteva 10100, neispravnih zahteva 0, zatvoreno iz reda 0
+Server ugasen.

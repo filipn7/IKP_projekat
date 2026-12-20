@@ -95,7 +95,10 @@ static DWORD WINAPI ListenerThread(LPVOID param)
                 fprintf(stderr, "Listener: listen soket nije ispravan (%d)\n", err);
                 break;
             }
-            continue;  // prolazna greška (npr. klijent je prekinuo pre accept)
+            // Prolazna greška (npr. klijent je prekinuo pre accept, ili trenutno nema
+            // slobodnih soketa): kratka pauza da se nit ne vrti u praznoj petlji.
+            Sleep(10);
+            continue;
         }
 
         if (!ConnectionQueue_Push(&srv->queue, s)) {
@@ -222,7 +225,8 @@ void Server_Stop(Server* srv)
         srv->listenSocket = INVALID_SOCKET;
     }
 
-    // 3. shutdown(SD_BOTH) za aktivne konekcije: recv u workerima vraća 0 ili grešku.
+    // 3. shutdown(SD_BOTH) i CancelIoEx za aktivne konekcije: recv u workerima vraća 0
+    //    ili grešku, i kada klijent drži konekciju a ništa ne šalje.
     ConnectionList_ShutdownAll(&srv->connections);
 
     // 4. Čekanje svih niti i zatvaranje njihovih handle-ova.

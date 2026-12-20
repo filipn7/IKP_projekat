@@ -1,0 +1,14 @@
+TestServer (PID 29464): port 5033, 16 workera, alokator AHM (N = 8, rezim rr)
+Pritisni q ili Ctrl+C za gasenje.
+Gasenje...
+Server: opsluzeno konekcija 12, zahteva 10100, neispravnih zahteva 0, zatvoreno iz reda 0
+AHM_Shutdown: 8 heap-ova, rezim RR
+  heap  0: alloc=2525 free=2525 u_upotrebi=0 B peak=120966 B neuspelih=0
+  heap  1: alloc=2525 free=2525 u_upotrebi=0 B peak=125998 B neuspelih=0
+  heap  2: alloc=2525 free=2525 u_upotrebi=0 B peak=123878 B neuspelih=0
+  heap  3: alloc=2525 free=2525 u_upotrebi=0 B peak=133687 B neuspelih=0
+  heap  4: alloc=2525 free=2525 u_upotrebi=0 B peak=184615 B neuspelih=0
+  heap  5: alloc=2525 free=2525 u_upotrebi=0 B peak=127176 B neuspelih=0
+  heap  6: alloc=2525 free=2525 u_upotrebi=0 B peak=114288 B neuspelih=0
+  heap  7: alloc=2525 free=2525 u_upotrebi=0 B peak=113531 B neuspelih=0
+Server ugasen.

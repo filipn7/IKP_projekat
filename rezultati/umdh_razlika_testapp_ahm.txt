@@ -1,0 +1,83 @@
+// Debug library initialized ...
+7FF7CC0E0000-7FF7CC16EFFF DBGHELP: TestApp - private symbols & lines 
+        D:\Desktop1\IKP_projekat\scripts\..\x64\Release\TestApp.pdb
+7FFA4BD90000-7FFA4BF87FFF DBGHELP: ntdll - public symbols  
+        D:\Desktop1\IKP_projekat\scripts\..\x64\simboli\ntdll.pdb\180BF1B90AA75697D0EFEA5E5630AC7E1\ntdll.pdb
+7FFA4A050000-7FFA4A111FFF DBGHELP: KERNEL32 - public symbols  
+        D:\Desktop1\IKP_projekat\scripts\..\x64\simboli\kernel32.pdb\E02F64ED8DA50EC6E7691C0AC0BC25781\kernel32.pdb
+7FFA49920000-7FFA49C15FFF DBGHELP: KERNELBASE - public symbols  
+        D:\Desktop1\IKP_projekat\scripts\..\x64\simboli\kernelbase.pdb\53B51385668728BA4297C9C78EEC92DD1\kernelbase.pdb
+7FFA495A0000-7FFA4969FFFF DBGHELP: ucrtbase - public symbols  
+        D:\Desktop1\IKP_projekat\scripts\..\x64\simboli\ucrtbase.pdb\5C4F64BF99F5FDEC7295CAB05A30010D1\ucrtbase.pdb
+7FFA2BC40000-7FFA2BC5DFFF DBGHELP: VCRUNTIME140 - private symbols & lines 
+        D:\Desktop1\IKP_projekat\scripts\..\x64\simboli\vcruntime140.amd64.pdb\724C8CA145D5E1813863A893D4FED39E1\vcruntime140.amd64.pdb
+//                                                                          
+// Each log entry has the following syntax:                                 
+//                                                                          
+// + BYTES_DELTA (NEW_BYTES - OLD_BYTES) NEW_COUNT allocs BackTrace TRACEID 
+// + COUNT_DELTA (NEW_COUNT - OLD_COUNT) BackTrace TRACEID allocations      
+//     ... stack trace ...                                                  
+//                                                                          
+// where:                                                                   
+//                                                                          
+//     BYTES_DELTA - increase in bytes between before and after log         
+//     NEW_BYTES - bytes in after log                                       
+//     OLD_BYTES - bytes in before log                                      
+//     COUNT_DELTA - increase in allocations between before and after log   
+//     NEW_COUNT - number of allocations in after log                       
+//     OLD_COUNT - number of allocations in before log                      
+//     TRACEID - decimal index of the stack trace in the trace database     
+//         (can be used to search for allocation instances in the original  
+//         UMDH logs).                                                      
+//                                                                          
+
+
++     180 (   180 -     0)      8 allocs	BackTrace4F1ECBCC
++       8 (     8 -     0)	BackTrace4F1ECBCC	allocations
+
+	ntdll!RtlpAllocateHeapInternal+A7D
+	ntdll!RtlpAddDebugInfoToCriticalSection+42
+	ntdll!RtlInitializeCriticalSectionAndSpinCount+5930C
+	KERNELBASE!InitializeCriticalSectionAndSpinCount+B
+	TestApp!AHM_Init+105 (D:\Desktop1\IKP_projekat\AHM\ahm.cpp, 133)
+	TestApp!RunConfig+77 (D:\Desktop1\IKP_projekat\TestApp\main.cpp, 78)
+	TestApp!main+474 (D:\Desktop1\IKP_projekat\TestApp\main.cpp, 261)
+	TestApp!__scrt_common_main_seh+10C (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 288)
+	KERNEL32!BaseThreadInitThunk+14
+	ntdll!RtlUserThreadStart+21
+
++      58 (    58 -     0)      1 allocs	BackTrace4F1EC00C
++       1 (     1 -     0)	BackTrace4F1EC00C	allocations
+
+	ntdll!RtlpAllocateHeapInternal+A7D
+	ucrtbase!_calloc_base+4E
+	ucrtbase!find_or_allocate_unused_stream_nolock+57
+	ucrtbase!__acrt_stdio_allocate_stream+25
+	ucrtbase!common_fsopen<char>+6F
+	ucrtbase!fopen_s+3C
+	TestApp!Csv_Open+24 (D:\Desktop1\IKP_projekat\TestApp\csv_writer.cpp, 6)
+	TestApp!main+42D (D:\Desktop1\IKP_projekat\TestApp\main.cpp, 252)
+	TestApp!__scrt_common_main_seh+10C (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 288)
+	KERNEL32!BaseThreadInitThunk+14
+	ntdll!RtlUserThreadStart+21
+
++      30 (    30 -     0)      1 allocs	BackTrace4F1EC0CC
++       1 (     1 -     0)	BackTrace4F1EC0CC	allocations
+
+	ntdll!RtlpAllocateHeapInternal+A7D
+	ntdll!RtlpAddDebugInfoToCriticalSection+42
+	ntdll!RtlInitializeCriticalSectionEx+138
+	KERNELBASE!InitializeCriticalSectionEx+D
+	ucrtbase!__acrt_InitializeCriticalSectionEx+52
+	ucrtbase!find_or_allocate_unused_stream_nolock+79
+	ucrtbase!__acrt_stdio_allocate_stream+25
+	ucrtbase!common_fsopen<char>+6F
+	ucrtbase!fopen_s+3C
+	TestApp!Csv_Open+24 (D:\Desktop1\IKP_projekat\TestApp\csv_writer.cpp, 6)
+	TestApp!main+42D (D:\Desktop1\IKP_projekat\TestApp\main.cpp, 252)
+	TestApp!__scrt_common_main_seh+10C (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 288)
+	KERNEL32!BaseThreadInitThunk+14
+	ntdll!RtlUserThreadStart+21
+
+
+Total increase ==    208 requested +    1d8 overhead =    3e0

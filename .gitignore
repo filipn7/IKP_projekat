@@ -17,6 +17,8 @@ x86/
 *.tlog
 
 # rezultati testova
-rezultati/
+# (CSV i UMDH fajlovi van foldera rezultati/ nastaju kad se program pokrene rucno)
 *.csv
 umdh_*.txt
+!rezultati/*.csv
+!rezultati/umdh_*.txt

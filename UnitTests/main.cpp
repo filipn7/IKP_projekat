@@ -12,6 +12,7 @@ int main()
     RunLinkedListTests();
     RunSocketUtilsTests();
     RunConnectionQueueTests();
+    RunConnectionListTests();
     RunLatencyStatsTests();
     RunAhmTests();
     RunTestAppUtilTests();

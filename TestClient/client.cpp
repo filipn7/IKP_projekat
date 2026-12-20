@@ -31,8 +31,9 @@ static DWORD WINAPI ClientThread(LPVOID param)
 
     if (request != NULL && response != NULL) {
         s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-        if (s != INVALID_SOCKET &&
-            connect(s, (const sockaddr*)&c->server, sizeof(c->server)) == SOCKET_ERROR) {
+        if (s == INVALID_SOCKET) {
+            fprintf(stderr, "Klijent %d: socket nije uspeo (%d)\n", c->index, WSAGetLastError());
+        } else if (connect(s, (const sockaddr*)&c->server, sizeof(c->server)) == SOCKET_ERROR) {
             fprintf(stderr, "Klijent %d: connect nije uspeo (%d)\n", c->index, WSAGetLastError());
             closesocket(s);
             s = INVALID_SOCKET;

@@ -54,7 +54,7 @@ int Server_Start(Server* srv, unsigned short port, int workers, int useAhm);
 // Uredno gasi server, redom:
 //   1. SetEvent(hShutdown)
 //   2. closesocket(listenSocket)
-//   3. shutdown(SD_BOTH) za svaki soket u listi konekcija
+//   3. shutdown(SD_BOTH) i CancelIoEx za svaki soket u listi konekcija
 //   4. čeka listener i sve workere, CloseHandle za svaku nit
 //   5. zatvara sokete koji su ostali u redu
 //   6. oslobađa red i listu, zatvara hShutdown

@@ -113,7 +113,7 @@ static void Test_Median(void)
 
 void RunTestAppUtilTests(void)
 {
-    printf("\n--- TestApp pomocni delovi ---\n");
+    printf("\n--- Random, Timer (Common) i Median (TestApp) ---\n");
     Test_Run("Random: isti seed daje isti niz", Test_RandomSameSeed);
     Test_Run("Random: razliciti seed-ovi, seed 0", Test_RandomDifferentSeeds);
     Test_Run("Random: opseg 16 B - 8 KB", Test_RandomRange);

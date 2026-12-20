@@ -31,11 +31,17 @@ void ConnectionList_Remove(ConnectionList* cl, SOCKET s)
     LeaveCriticalSection(&cl->listCs);
 }
 
-// Poziva shutdown(SD_BOTH) za jedan soket (koristi se u LinkedList_ForEach).
+// Gasi jedan soket (koristi se u LinkedList_ForEach).
+// shutdown(SD_BOTH) šalje FIN klijentu, ali na Windows-u NE budi nit koja je već
+// blokirana u recv: ako klijent drži konekciju i ništa ne šalje, worker bi čekao
+// zauvek. Zato se posle shutdown-a zove i CancelIoEx, koji prekida blokirani
+// recv/send na soketu (vraća grešku). Soket ostaje otvoren: zatvara ga worker.
 static void ShutdownSocket(uintptr_t value, void* ctx)
 {
     (void)ctx;
-    shutdown((SOCKET)value, SD_BOTH);
+    SOCKET s = (SOCKET)value;
+    shutdown(s, SD_BOTH);
+    CancelIoEx((HANDLE)s, NULL);
 }
 
 void ConnectionList_ShutdownAll(ConnectionList* cl)

@@ -83,14 +83,14 @@
     <ClCompile Include="test_ahm.cpp" />
     <ClCompile Include="test_testapp_util.cpp" />
     <ClCompile Include="..\TestApp\median.cpp" />
-    <ClCompile Include="..\TestApp\random.cpp" />
-    <ClCompile Include="..\TestApp\timer.cpp" />
     <ClCompile Include="test_circular_buffer.cpp" />
     <ClCompile Include="test_linked_list.cpp" />
     <ClCompile Include="test_socket_utils.cpp" />
     <ClCompile Include="test_connection_queue.cpp" />
+    <ClCompile Include="test_connection_list.cpp" />
     <ClCompile Include="test_latency_stats.cpp" />
     <ClCompile Include="..\TestServer\connection_queue.cpp" />
+    <ClCompile Include="..\TestServer\connection_list.cpp" />
     <ClCompile Include="..\TestClient\latency_stats.cpp" />
   </ItemGroup>
   <ItemGroup>

@@ -3,7 +3,7 @@ IKP projekat 33 – uputstvo za pokretanje testova
 
 Sve skripte se pokreću iz bilo kog foldera (same nalaze x64\Release).
 Pre toga: Build rešenja u konfiguraciji Release, x64.
-Rezultati idu u folder rezultati\ (ne ide u git).
+Rezultati idu u folder rezultati\ (ide u git, za dokumentaciju).
 
 
 1. Jedinični testovi

@@ -2,7 +2,7 @@
 
 // Lista aktivnih konekcija, zaštićena kritičnom sekcijom listCs.
 // Worker dodaje svoj soket kada počne da ga opslužuje i skida ga kada završi.
-// Pri gašenju glavna nit za svaki soket u listi poziva shutdown(SD_BOTH);
+// Pri gašenju glavna nit za svaki soket u listi poziva shutdown(SD_BOTH) i CancelIoEx;
 // closesocket radi samo worker, pa nema dvostrukog zatvaranja.
 
 #include "socket_utils.h"   // <winsock2.h> mora pre <windows.h>
@@ -28,8 +28,8 @@ int ConnectionList_Add(ConnectionList* cl, SOCKET s);
 // Skida soket iz liste.
 void ConnectionList_Remove(ConnectionList* cl, SOCKET s);
 
-// Za svaki soket u listi poziva shutdown(s, SD_BOTH), pa recv u workerima vraća 0
-// ili grešku. Ne zatvara sokete.
+// Za svaki soket u listi poziva shutdown(s, SD_BOTH) i CancelIoEx, pa recv/send
+// u workerima vraća 0 ili grešku i kada klijent ništa ne šalje. Ne zatvara sokete.
 void ConnectionList_ShutdownAll(ConnectionList* cl);
 
 // Vraća broj soketa u listi.

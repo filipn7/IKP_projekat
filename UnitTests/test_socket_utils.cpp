@@ -7,8 +7,9 @@
 #include <string.h>
 
 // Pravi par povezanih TCP soketa preko 127.0.0.1 (listen na slobodnom portu).
+// Koriste je i testovi liste konekcija.
 // Vraća 1 ako je uspelo.
-static int MakeSocketPair(SOCKET* a, SOCKET* b)
+int MakeSocketPair(SOCKET* a, SOCKET* b)
 {
     *a = INVALID_SOCKET;
     *b = INVALID_SOCKET;
